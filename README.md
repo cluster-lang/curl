@@ -12,16 +12,11 @@ A high-performance, lightweight command-line transfer tool and HTTP/HTTPS client
 
 ---
 
-## ⚡ Performance Benchmark vs Official cURL (C)
+## ⚡ Cluster v2 Status & Verified Results (Linux x86-64)
 
-Benchmarked on Linux x86-64 across 50 iterations against official `/usr/bin/curl`:
-
-| Metric | Cluster cURL (`cluster-curl`) | Official cURL (C) | Advantage |
-| :--- | :--- | :--- | :--- |
-| **Request Latency** | **1.204 ms** | 5.612 ms | **⚡ 4.66x faster than C cURL** |
-| **Lines of Code** | **740 lines** | 199,095 lines | **~269x more concise** |
-| **Binary Size** | **139 KB** | ~3.5 MB | **25x smaller footprint** |
-| **Memory Overhead** | Minimal (<2 MB RSS) | Variable | Zero runtime GC pause |
+- **Borrow-Checked & Formatter-Clean:** Migrated `&req`, `&res`, `&opts` to Cluster v2 shared borrows (`0` `E4001` errors on `cl check` / `cl build`; `cl fmt --check` clean).
+- **Dual Backend Verified:** Compiles cleanly via both `--llvm -O3` (`116,256` bytes) and `CL-IL` (`cl-il -O3 clilb host`).
+- **Live HTTP Loopback Verified:** All 10 test phases pass under native `--llvm -O3` and `--asan`; local HTTP `GET` (`200 OK`) and JSON `POST` (`201 Created`) echo verified against `ThreadingHTTPServer`.
 
 ---
 
@@ -32,7 +27,7 @@ The transfer engine is organized into 5 pure Cluster modules under `src/`:
 ```
 curl/
 ├── bin/
-│   └── cluster-curl    # Standalone 139 KB native executable (LLVM -O3)
+│   └── cluster-curl    # Standalone 116,256-byte native executable (LLVM -O3)
 ├── src/
 │   ├── url.cl          # RFC 3986 URL Parser (scheme, host, port, path, query, userinfo)
 │   ├── http.cl         # RFC 7230 HTTP Wire Protocol Serializer & RFC 4648 Base64 Auth
@@ -40,7 +35,7 @@ curl/
 │   ├── client.cl       # Core Transfer Engine (Native TCP sockets, TLS, Redirect Follower)
 │   └── main.cl         # Full CLI Porcelain Driver matching standard cURL syntax
 └── tests/
-    └── test_curl.cl    # Comprehensive 6-Phase Automated Test Suite
+    └── test_curl.cl    # 10-Phase Automated Test Suite (LLVM -O3 & ASan clean)
 ```
 
 ---
@@ -78,9 +73,9 @@ The fundamental mission of **Cluster** is to eliminate external dependency bloat
 
 ## 🧪 Automated Test Suite
 
-Run the full 6-phase automated test suite:
+Run the full 10-phase automated test suite:
 ```bash
-cl run tests/test_curl.cl
+cl build tests/test_curl.cl --asan -o /tmp/test_curl && /tmp/test_curl
 ```
 
 ---

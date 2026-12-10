@@ -35,7 +35,7 @@ fn transfer_options_default() -> TransferOptions:
 // Purpose:  Opens a native TCP connection (or TLS tunnel for HTTPS), serializes the
 //           HTTP request onto the wire, and reads the full wire response bytes.
 // ------------------------------------------------------------------------------
-fn execute_http_raw(req: HttpRequest, opts: TransferOptions) -> string:
+fn execute_http_raw(&req: HttpRequest, &opts: TransferOptions) -> string:
     wire := serialize_http_request(req)
 
     c_cyan := chr(27) + "[36m"
@@ -108,7 +108,7 @@ fn execute_http_raw(req: HttpRequest, opts: TransferOptions) -> string:
 // Purpose:  Executes an HTTP transaction, parses the wire response, handles cookie jars,
 //           and performs recursive redirect jumps up to max_redirects hops.
 // ------------------------------------------------------------------------------
-fn execute_transfer(req: HttpRequest, opts: TransferOptions, depth: int) -> HttpResponse:
+fn execute_transfer(&req: HttpRequest, &opts: TransferOptions, depth: int) -> HttpResponse:
     raw_response := execute_http_raw(req, opts)
     res := parse_http_response(raw_response)
 
@@ -145,7 +145,12 @@ fn execute_transfer(req: HttpRequest, opts: TransferOptions, depth: int) -> Http
                 next_method := "GET"
                 if res.status_code == 307 or res.status_code == 308:
                     next_method = req.method
-                next_req := HttpRequest(next_method, next_parsed, req.headers, "", req.cookie_data, req.bearer_token)
+                let next_headers: vector[HttpHeader] = []
+                let mut h_idx: int = 0
+                while h_idx < len(req.headers):
+                    next_headers.push(req.headers[h_idx])
+                    h_idx = h_idx + 1
+                next_req := HttpRequest(next_method, next_parsed, next_headers, "", req.cookie_data, req.bearer_token)
                 return execute_transfer(next_req, opts, depth + 1)
 
     return res
@@ -155,7 +160,7 @@ fn execute_transfer(req: HttpRequest, opts: TransferOptions, depth: int) -> Http
 // Syntax:   fn format_write_out(fmt: string, res: HttpResponse) -> string
 // Purpose:  Interpolates format variables (%{http_code}, %{content_type}, etc.)
 // ------------------------------------------------------------------------------
-fn format_write_out(fmt: string, res: HttpResponse) -> string:
+fn format_write_out(fmt: string, &res: HttpResponse) -> string:
     out := ""
     i := 0
     flen := len(fmt)

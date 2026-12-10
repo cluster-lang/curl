@@ -20,7 +20,7 @@ model HttpResponse:
 // Syntax:   fn get_response_header(res: HttpResponse, search_key: string) -> string
 // Purpose:  Performs case-insensitive header lookup on the response headers.
 // ------------------------------------------------------------------------------
-fn get_response_header(res: HttpResponse, search_key: string) -> string:
+fn get_response_header(&res: HttpResponse, search_key: string) -> string:
     target := ""
     i := 0
     while i < len(search_key):
@@ -56,7 +56,7 @@ fn get_response_header(res: HttpResponse, search_key: string) -> string:
 // Syntax:   fn get_response_cookies(res: HttpResponse) -> vector[string]
 // Purpose:  Extracts all Set-Cookie values from response headers.
 // ------------------------------------------------------------------------------
-fn get_response_cookies(res: HttpResponse) -> vector[string]:
+fn get_response_cookies(&res: HttpResponse) -> vector[string]:
     let cookies: vector[string] = []
     let mut i: int = 0
     while i < len(res.headers):
@@ -80,7 +80,7 @@ fn get_response_cookies(res: HttpResponse) -> vector[string]:
 // Syntax:   fn save_cookies_to_jar(res: HttpResponse, filepath: string) -> int
 // Purpose:  Persists Set-Cookie response entries into a Netscape cookie jar file.
 // ------------------------------------------------------------------------------
-fn save_cookies_to_jar(res: HttpResponse, filepath: string) -> int:
+fn save_cookies_to_jar(&res: HttpResponse, filepath: string) -> int:
     cookies := get_response_cookies(res)
     if len(cookies) == 0:
         return 0
@@ -244,9 +244,9 @@ fn parse_http_response(raw: string) -> HttpResponse:
             headers.push(HttpHeader(hk, hv))
         k = k + 1
 
-    res_temp := HttpResponse(proto, code, text, headers, header_block, body_block)
+    let mut res_temp: HttpResponse = HttpResponse(proto, code, text, headers, header_block, body_block)
     te := get_response_header(res_temp, "transfer-encoding")
     if te == "chunked":
-        body_block = decode_chunked_body(body_block)
+        res_temp.body = decode_chunked_body(res_temp.body)
 
-    return HttpResponse(proto, code, text, headers, header_block, body_block)
+    return res_temp

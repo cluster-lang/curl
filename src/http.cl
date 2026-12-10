@@ -67,7 +67,7 @@ fn base64_encode(s: string) -> string:
 // Syntax:   fn serialize_http_request(req: HttpRequest) -> string
 // Purpose:  Serializes an HttpRequest into RFC 7230 compliant HTTP/1.1 wire bytes.
 // ------------------------------------------------------------------------------
-fn serialize_http_request(req: HttpRequest) -> string:
+fn serialize_http_request(&req: HttpRequest) -> string:
     c_crlf := chr(13) + chr(10)
 
     target := req.url.path

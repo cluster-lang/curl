@@ -77,7 +77,7 @@ fn main():
 
     let mut url_str: string = ""
     let mut method: string = "GET"
-    let mut headers: vector[HttpHeader] = []
+    let headers: vector[HttpHeader] = []
     let mut body: string = ""
     let mut verbose: int = 0
     let mut include_headers: int = 0

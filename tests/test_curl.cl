@@ -92,7 +92,7 @@ fn main():
     // Phase 3: Wire Serialization
     // -------------------------------------------------------------
     println("\n--- Phase 3: HTTP/1.1 Wire Protocol Serialization ---")
-    let mut headers: vector[HttpHeader] = []
+    let headers: vector[HttpHeader] = []
     headers.push(HttpHeader("Accept", "application/json"))
     headers.push(HttpHeader("X-Custom", "ClusterLang"))
 
@@ -131,7 +131,7 @@ fn main():
     spawn run_pure_mock_http_server(9995)
 
     local_url := parse_url("http://127.0.0.1:9995/")
-    let mut local_headers: vector[HttpHeader] = []
+    let local_headers: vector[HttpHeader] = []
     local_req := HttpRequest("GET", local_url, local_headers, "", "", "")
     opts := transfer_options_default()
 
@@ -156,7 +156,8 @@ fn main():
     // Phase 8: Bearer Authentication
     // -------------------------------------------------------------
     println("\n--- Phase 8: Bearer Authentication Header ---")
-    req_bearer := HttpRequest("GET", u1, local_headers, "", "", "jwt_token_sample_12345")
+    let bearer_headers: vector[HttpHeader] = []
+    req_bearer := HttpRequest("GET", u1, bearer_headers, "", "", "jwt_token_sample_12345")
     wire_bearer := serialize_http_request(req_bearer)
     assert_true(string_contains(wire_bearer, "Authorization: Bearer jwt_token_sample_12345") == 1, "Bearer token formatted")
 
